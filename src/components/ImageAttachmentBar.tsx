@@ -22,9 +22,9 @@ function resizeAndEncodeImage(file: File): Promise<string> {
       }
       const img = new Image();
       img.onload = () => {
-        const maxDim = 1280;
+        const maxDim = 1024;
         let { width, height } = img;
-        if (width <= maxDim && height <= maxDim && file.size <= 700_000) {
+        if (width <= maxDim && height <= maxDim && file.size <= 400_000) {
           resolve(result);
           return;
         }
@@ -41,8 +41,10 @@ function resizeAndEncodeImage(file: File): Promise<string> {
         }
         ctx.drawImage(img, 0, 0, width, height);
         const outMime =
-          file.type === "image/png" ? "image/png" : "image/jpeg";
-        resolve(canvas.toDataURL(outMime, 0.86));
+          file.type === "image/png" && file.size <= 500_000
+            ? "image/png"
+            : "image/jpeg";
+        resolve(canvas.toDataURL(outMime, 0.8));
       };
       img.onerror = () => resolve(result);
       img.src = result;

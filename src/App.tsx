@@ -225,9 +225,37 @@ export default function App() {
         }),
       });
 
-      const data = await response.json();
+      const rawResponseText = await response.text();
+      let data: {
+        error?: string;
+        html?: string;
+        title?: string;
+        summary?: string;
+      } = {};
+      if (rawResponseText) {
+        try {
+          data = JSON.parse(rawResponseText);
+        } catch {
+          if (response.status === 404) {
+            throw new Error(
+              "API endpoint /api/generate-page returned 404. Ensure the /api serverless functions are deployed."
+            );
+          }
+          if (response.status === 413) {
+            throw new Error(
+              "Uploaded images are too large for a single request. Please use smaller or fewer images."
+            );
+          }
+          throw new Error(
+            `Server returned an unexpected response (${response.status}). Check that GEMINI_API_KEY is set in your Environment Variables.`
+          );
+        }
+      }
+
       if (!response.ok) {
-        throw new Error(data?.error || "Failed to generate web page.");
+        throw new Error(
+          data?.error || `Failed to generate web page (${response.status}).`
+        );
       }
 
       let cleanGenerated = stripNeuronIntro(String(data.html || ""));
